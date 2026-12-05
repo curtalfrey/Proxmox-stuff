@@ -175,7 +175,7 @@ Older OpenSSH gets an RSA-4096 bridge key only.
 # OpenSSH 10.6+
 ssh-keygen -t mldsa44-ed25519 -f ~/.ssh/id_mldsa44_ed25519
 
-# Bridge when `ssh -Q key` does not list mldsa44-ed25519
+# Bridge when `ssh -Q key` does not list ssh-mldsa44-ed25519
 ssh-keygen -t rsa -b 4096 -f ~/.ssh/id_rsa
 
 ssh-copy-id root@YOUR_SERVER_IP

@@ -6,7 +6,8 @@
 # RSA is not post-quantum. OpenSSH 10.6+ offers hybrid ML-DSA-44/Ed25519.
 # That is not CNSA 2.0 ML-DSA-87. RSA-4096 is only the size bridge otherwise.
 ssh_supports_mldsa() {
-    ssh -Q key 2>/dev/null | grep -qx 'mldsa44-ed25519'
+    # ssh -Q key prints the wire name. ssh-keygen -t uses the short type.
+    ssh -Q key 2>/dev/null | grep -qx 'ssh-mldsa44-ed25519'
 }
 
 generate_user_ssh_key() {

@@ -8,7 +8,9 @@ if [ ! -d ~/.ssh/ ]; then
   chmod 700 ~/.ssh/
 fi
 
-if ssh -Q key 2>/dev/null | grep -qx 'mldsa44-ed25519'; then
+# ssh -Q key prints the wire name ssh-mldsa44-ed25519. ssh-keygen -t
+# still takes the short type mldsa44-ed25519.
+if ssh -Q key 2>/dev/null | grep -qx 'ssh-mldsa44-ed25519'; then
   ssh-keygen -t mldsa44-ed25519 -f ~/.ssh/id_mldsa44_ed25519
   echo "Generated ~/.ssh/id_mldsa44_ed25519."
   echo "Servers older than OpenSSH 10.6 cannot accept this key."
