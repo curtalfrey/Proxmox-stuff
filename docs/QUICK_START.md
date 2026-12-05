@@ -168,11 +168,16 @@ ufw enable
 See more: [`../helpful_commands/UFW-firewall-tips`](../helpful_commands/UFW-firewall-tips)
 
 #### 3. SSH Key Authentication
+RSA is not post-quantum. On OpenSSH 10.6 or newer, generate the hybrid
+ML-DSA key this client supports (ML-DSA-44/Ed25519, not CNSA ML-DSA-87).
+Older OpenSSH gets an RSA-4096 bridge key only.
 ```bash
-# Generate SSH key on your client machine
-ssh-keygen -b 4096 -t rsa
+# OpenSSH 10.6+
+ssh-keygen -t mldsa44-ed25519 -f ~/.ssh/id_mldsa44_ed25519
 
-# Copy key to Proxmox server
+# Bridge when `ssh -Q key` does not list mldsa44-ed25519
+ssh-keygen -t rsa -b 4096 -f ~/.ssh/id_rsa
+
 ssh-copy-id root@YOUR_SERVER_IP
 ```
 

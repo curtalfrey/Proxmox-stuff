@@ -22,9 +22,12 @@ helpful_commands/
 ## 🔐 SSH and Security
 
 ### [4096 key gen and login](4096%20key%20gen%20and%20login)
-Generate 4096-bit RSA SSH keys and configure key-based authentication
+Generate an SSH user key and install it. RSA is not post-quantum. The script
+uses `ssh-keygen -t mldsa44-ed25519` when this OpenSSH has that type
+(OpenSSH 10.6+). That hybrid is ML-DSA-44 plus Ed25519, not CNSA 2.0
+ML-DSA-87. Otherwise it falls back to RSA-4096, a CNSA 1.0 size bridge only.
 ```bash
-ssh-keygen -b 4096 -t rsa
+bash "4096 key gen and login"
 ssh-copy-id user@host
 ```
 
@@ -127,9 +130,12 @@ Ubuntu Server installation notes and tips
 ## 🔑 Certificates
 
 ### [wildcard-cert-key-gen](wildcard-cert-key-gen)
-Generate wildcard SSL certificates
-- For multiple subdomains
-- Let's Encrypt or self-signed options
+Generate a self-signed wildcard. Prefers ML-DSA-87 (OpenSSL 3.5+). RSA is
+not post-quantum; RSA-4096 is only the bridge when ML-DSA is missing.
+Do not commit the key.
+```bash
+bash wildcard-cert-key-gen '*.mysite.home'
+```
 
 ---
 

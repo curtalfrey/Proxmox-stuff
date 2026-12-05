@@ -3,34 +3,86 @@
 # run this script after a fresh ubuntu install, modify as needed
 
 
+# RSA is not post-quantum. OpenSSH 10.6+ offers hybrid ML-DSA-44/Ed25519.
+# That is not CNSA 2.0 ML-DSA-87. RSA-4096 is only the size bridge otherwise.
+ssh_supports_mldsa() {
+    ssh -Q key 2>/dev/null | grep -qx 'mldsa44-ed25519'
+}
+
+generate_user_ssh_key() {
+    mkdir -p ~/.ssh
+    chmod 700 ~/.ssh
+    if ssh_supports_mldsa; then
+        ssh-keygen -t mldsa44-ed25519 -f ~/.ssh/id_mldsa44_ed25519 || return 1
+        echo "Generated ~/.ssh/id_mldsa44_ed25519 (ML-DSA-44/Ed25519)."
+        echo "Servers older than OpenSSH 10.6 cannot accept this key."
+    else
+        echo "This OpenSSH cannot generate an ML-DSA key."
+        echo "Generating RSA-4096. RSA is not post-quantum."
+        ssh-keygen -t rsa -b 4096 -f ~/.ssh/id_rsa || return 1
+    fi
+}
+
 # Function to add SSH public key to authorized_keys
 add_ssh_public_key() {
-    # Adds the SSH public key from ~/.ssh/id_rsa.pub to ~/.ssh/authorized_keys,
-    # allowing SSH access to the server.
-    echo "Adding SSH public key to authorized_keys..."
-    cat ~/.ssh/id_rsa.pub >> ~/.ssh/authorized_keys
-    echo "SSH public key added to authorized_keys file."
+    mkdir -p ~/.ssh
+    touch ~/.ssh/authorized_keys
+    chmod 600 ~/.ssh/authorized_keys
+    local pub line found=0
+    for pub in ~/.ssh/id_mldsa44_ed25519.pub ~/.ssh/id_rsa.pub; do
+        [[ -f "$pub" ]] || continue
+        found=1
+        line=$(cat "$pub")
+        if grep -qxF "$line" ~/.ssh/authorized_keys; then
+            echo "Already authorized: $pub"
+        else
+            echo "$line" >> ~/.ssh/authorized_keys
+            echo "Added $pub to authorized_keys."
+        fi
+    done
+    if [[ "$found" -eq 0 ]]; then
+        echo "No SSH public key to add."
+    fi
 }
 
 # Function to handle SSH key generation or overwrite
 handle_ssh_keys() {
-    # Checks if SSH RSA keys exist. If they do, it offers the option to overwrite them.
-    # If not, it generates new SSH keys. SSH keys provide secure access to the server.
-    if [[ -f ~/.ssh/id_rsa && -f ~/.ssh/id_rsa.pub ]]; then
-        echo "SSH RSA keys exist."
+    mkdir -p ~/.ssh
+    chmod 700 ~/.ssh
+    if ssh_supports_mldsa; then
+        if [[ -f ~/.ssh/id_mldsa44_ed25519 ]]; then
+            echo "Hybrid ML-DSA SSH key exists."
+            read -p "Do you want to overwrite it? (y/n): " overwrite_keys
+            if [[ $overwrite_keys == "y" ]]; then
+                generate_user_ssh_key || { echo "Failed to generate SSH keys"; exit 1; }
+            else
+                echo "SSH keys will not be overwritten."
+            fi
+        else
+            echo "No hybrid ML-DSA SSH key yet. RSA is not post-quantum."
+            read -p "Do you want to generate one? (y/n): " generate_keys
+            if [[ $generate_keys == "y" ]]; then
+                generate_user_ssh_key || { echo "Failed to generate SSH keys"; exit 1; }
+            fi
+        fi
+        if [[ -f ~/.ssh/id_rsa ]]; then
+            echo "RSA key still present at ~/.ssh/id_rsa. RSA is not post-quantum."
+            echo "Stop offering it after clients accept the ML-DSA key."
+        fi
+    elif [[ -f ~/.ssh/id_rsa && -f ~/.ssh/id_rsa.pub ]]; then
+        echo "SSH RSA keys exist. RSA is not post-quantum (CNSA 1.0 size bridge only)."
         read -p "Do you want to overwrite existing SSH keys? (y/n): " overwrite_keys
         if [[ $overwrite_keys == "y" ]]; then
-            ssh-keygen -t rsa -b 4096 || { echo "Failed to generate SSH keys"; exit 1; }
-            echo "SSH keys generated."
+            generate_user_ssh_key || { echo "Failed to generate SSH keys"; exit 1; }
         else
             echo "SSH keys will not be overwritten."
         fi
     else
-        echo "SSH RSA keys do not exist."
+        echo "SSH keys do not exist. This OpenSSH has no ML-DSA type, so the bridge is RSA-4096."
+        echo "RSA is not post-quantum."
         read -p "Do you want to generate SSH keys? (y/n): " generate_keys
         if [[ $generate_keys == "y" ]]; then
-            ssh-keygen -t rsa -b 4096 || { echo "Failed to generate SSH keys"; exit 1; }
-            echo "SSH keys generated."
+            generate_user_ssh_key || { echo "Failed to generate SSH keys"; exit 1; }
         fi
     fi
 }

@@ -207,14 +207,16 @@ ssh -L 9090:localhost:9090 user@server
 5. **Switch between servers** easily
 
 ### SSH Key Setup (Recommended)
+RSA is not post-quantum. Bare `ssh-keygen` is not used here: its default is
+Ed25519 or a smaller RSA key, and neither is the CNSA 2.0 signature.
 ```bash
-# Generate key on Cockpit server
-ssh-keygen
+# OpenSSH 10.6+: hybrid ML-DSA-44/Ed25519 (not CNSA ML-DSA-87)
+ssh-keygen -t mldsa44-ed25519 -f ~/.ssh/id_mldsa44_ed25519
 
-# Copy to remote servers
+# Bridge when that type is missing. RSA-4096 is not post-quantum.
+ssh-keygen -t rsa -b 4096 -f ~/.ssh/id_rsa
+
 ssh-copy-id user@remote-server
-
-# Now passwordless login in Cockpit
 ```
 
 ---

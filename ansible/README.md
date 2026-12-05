@@ -86,6 +86,7 @@ pve2.local ansible_host=192.168.1.101
 
 [all:vars]
 ansible_user=root
+# Prefer ~/.ssh/id_mldsa44_ed25519 when that key exists. RSA is not post-quantum.
 ansible_ssh_private_key_file=~/.ssh/id_rsa
 ```
 

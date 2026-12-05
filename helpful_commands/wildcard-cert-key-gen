@@ -1,3 +1,20 @@
-# run this command to generate self signed crt and key  
+#!/bin/bash
+# Self-signed wildcard for an internal name. Never commit the key or cert.
+# CNSA 2.0 signatures are ML-DSA-87 (OpenSSL 3.5+). RSA is not post-quantum.
+# RSA-4096 is only a short CNSA 1.0 size bridge when ML-DSA is unavailable.
+set -euo pipefail
 
-openssl req -x509 -nodes -days 36500 -newkey rsa:4096 -keyout mysite.home.key -out mysite.home.crt -subj "/CN=*.mysite.home"
+key="${KEY_OUT:-mysite.home.key}"
+crt="${CRT_OUT:-mysite.home.crt}"
+cn="${1:-*.mysite.home}"
+
+if openssl genpkey -algorithm ML-DSA-87 -out "$key" >/dev/null 2>&1; then
+  openssl req -new -x509 -key "$key" -out "$crt" -days 825 -subj "/CN=${cn}"
+  echo "Issued an ML-DSA-87 certificate. RSA was not used."
+else
+  openssl req -x509 -nodes -days 825 -newkey rsa:4096 \
+    -keyout "$key" -out "$crt" -subj "/CN=${cn}"
+  echo "Issued RSA-4096. RSA is not post-quantum."
+  echo "This is a CNSA 1.0 size bridge only. Reissue with ML-DSA-87 on OpenSSL 3.5+."
+fi
+chmod 600 "$key"
