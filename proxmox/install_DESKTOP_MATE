@@ -120,8 +120,9 @@ dpkg-reconfigure --priority=low unattended-upgrades
                 --------------------------end script--------------------------------
 
 
-# If needed Create keys
-#ssh-keygen -b 4096 -t rsa
+# If needed, create a user key. RSA is not post-quantum.
+# OpenSSH 10.6+: ssh-keygen -t mldsa44-ed25519 -f ~/.ssh/id_mldsa44_ed25519
+# Older OpenSSH bridge only: ssh-keygen -t rsa -b 4096 -f ~/.ssh/id_rsa
 
 
 # then disable root login

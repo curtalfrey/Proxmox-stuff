@@ -1,11 +1,23 @@
 #!/bin/bash
-# if .ssh folder isnt created yet for current user
+# RSA is not post-quantum. OpenSSH 10.6+ can mint a hybrid ML-DSA-44/Ed25519
+# user key. That is the ML-DSA type this ssh-keygen has. It is not CNSA 2.0
+# ML-DSA-87 (OpenSSH does not generate that parameter).
+# RSA-4096 is only the short CNSA 1.0 size bridge when the hybrid type is missing.
 if [ ! -d ~/.ssh/ ]; then
   mkdir ~/.ssh/
+  chmod 700 ~/.ssh/
 fi
 
-# Generate the 4096-bit RSA key pair
-ssh-keygen -b 4096 -t rsa
+# ssh -Q key prints the wire name ssh-mldsa44-ed25519. ssh-keygen -t
+# still takes the short type mldsa44-ed25519.
+if ssh -Q key 2>/dev/null | grep -qx 'ssh-mldsa44-ed25519'; then
+  ssh-keygen -t mldsa44-ed25519 -f ~/.ssh/id_mldsa44_ed25519
+  echo "Generated ~/.ssh/id_mldsa44_ed25519."
+  echo "Servers older than OpenSSH 10.6 cannot accept this key."
+else
+  echo "This OpenSSH cannot generate an ML-DSA key."
+  echo "Generating RSA-4096. RSA is not post-quantum. Reissue with -t mldsa44-ed25519 after OpenSSH 10.6+."
+  ssh-keygen -t rsa -b 4096 -f ~/.ssh/id_rsa
+fi
 
-# Copy the public key to the remote server
 ssh-copy-id user@ip.com
