@@ -138,6 +138,16 @@ services:
 
 6. **Save**
 
+Compose mounts `custom/ssl-ciphers.conf` and `custom/http_top.conf` so proxy
+hosts speak TLS 1.3 only, prefer `TLS_AES_256_GCM_SHA384`, and offer the
+hybrid groups `X25519MLKEM768` and `SecP384r1MLKEM1024` (RFC 10024 final
+names). TLS 1.0, TLS 1.1, and static RSA key transport are not configured.
+RSA certificates are not post-quantum. When the UI asks for a key, do not
+pick RSA-2048. Use P-384 or RSA-4096 only until the issuer can sign with
+ML-DSA-87, then reissue. Recreate the container after pulling this compose
+file. Custom-certificate hosts must include `conf.d/include/ssl-ciphers.conf`
+in the Advanced tab or they keep the image's old cipher list.
+
 ### Example Proxy Hosts
 
 #### Portainer

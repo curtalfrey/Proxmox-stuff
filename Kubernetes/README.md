@@ -102,6 +102,8 @@ k0sctl kubeconfig > ~/.kube/config
 ## K0sctl Configuration
 
 ### Example k0sctl.yaml
+Point `keyPath` at `~/.ssh/id_mldsa44_ed25519` when that key exists.
+`~/.ssh/id_rsa` below is the RSA-4096 bridge only. RSA is not post-quantum.
 ```yaml
 apiVersion: k0sctl.k0sproject.io/v1beta1
 kind: Cluster

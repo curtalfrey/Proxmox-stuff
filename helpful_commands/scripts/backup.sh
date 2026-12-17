@@ -8,7 +8,12 @@ remote_user="root" # Set the remote user name
 remote_host="curtisalfrey.com" # Set the remote host name
 remote_dir="/" # Set the remote backup directory
 local_dir="/opt/cloud_backups/" # Set the local backup directory
-key_path="/home/n4s1/.ssh/id_rsa" # Set the path of the SSH key file
+# RSA is not post-quantum. Prefer the hybrid ML-DSA key when it exists.
+if [[ -f /home/n4s1/.ssh/id_mldsa44_ed25519 ]]; then
+  key_path="/home/n4s1/.ssh/id_mldsa44_ed25519"
+else
+  key_path="/home/n4s1/.ssh/id_rsa"
+fi
 
 # Step 2: Connect to the remote server via SSH key and stop non-system services
 ssh -i "$key_path" "$remote_user@$remote_host" << EOF

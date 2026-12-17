@@ -1,7 +1,9 @@
 version: "3.8"
 services:
   app:
-    image: 'jc21/nginx-proxy-manager:latest'
+    # 2.17.1 ships OpenResty 1.31 / OpenSSL 3.5, which knows the RFC 10024
+    # group names in custom/ssl-ciphers.conf. Do not use :latest.
+    image: 'jc21/nginx-proxy-manager:2.17.1'
     container_name: nginx-proxy
     restart: always
     ports:
@@ -27,6 +29,8 @@ services:
     volumes:
       - ./data:/data
       - ./letsencrypt:/etc/letsencrypt
+      - ./custom/ssl-ciphers.conf:/etc/nginx/conf.d/include/ssl-ciphers.conf:ro
+      - ./custom/http_top.conf:/data/nginx/custom/http_top.conf:ro
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:81/health"]
       interval: 30s
